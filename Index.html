@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///C:/Users/CAFI/Downloads/app_campo_pwa_11_8.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>App de Campo · CAFI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  :root {
+    --orange:#E8561A; --navy:#1E2761; --navy-light:#2D3A82;
+    --green:#1B6E34; --green-bg:#E6F4EC; --green-border:#A3D4B5;
+    --red:#C02020; --red-bg:#FDECEA; --red-border:#F5A8A8;
+    --amber:#92500A; --amber-bg:#FEF9EC; --amber-border:#F5D98A;
+    --bg:#ECEEF5; --surface:#fff; --border:#DDE1EE;
+    --text:#1A1F3A; --muted:#6B7280; --light:#9CA3AF;
+    --shadow:0 2px 12px rgba(30,39,97,0.08);
+    --shadow-lg:0 8px 32px rgba(30,39,97,0.18);
+    --r:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;}
+
+  .hdr{background:var(--navy);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 16px rgba(20,28,74,0.28);position:sticky;top:0;z-index:50;}
+  .hdr-brand{display:flex;align-items:center;gap:10px;}
+  .hdr-logo{width:34px;height:34px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:white;}
+  .hdr-title{color:white;font-size:15px;font-weight:600;}
+  .hdr-sub{color:rgba(255,255,255,0.45);font-size:11px;}
+  .hdr-pill{background:rgba(232,86,26,0.22);color:#FFA07A;padding:3px 10px;border-radius:10px;font-size:10px;font-weight:700;}
+
+  .content{padding:20px 16px 48px;}
+
+  .eyebrow{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--orange);margin-bottom:4px;}
+  .page-title{font-size:21px;font-weight:700;color:var(--navy);margin-bottom:5px;}
+  .page-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:22px;}
+
+  /* FORM */
+  .form-group{margin-bottom:14px;}
+  .form-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:5px;display:block;}
+  .form-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color 0.15s;background:var(--surface);}
+  .form-input:focus{border-color:var(--orange);}
+  .form-input::placeholder{color:var(--light);}
+
+  /* CAPTURE */
+  .cap-zone{position:relative;aspect-ratio:16/10;background:#F0F2F8;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;border-radius:var(--r);border:2px dashed var(--border);transition:all 0.2s;}
+  .cap-zone.filled{border-style:solid;border-color:var(--green);background:#F1FBF4;}
+  .cap-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .cap-zone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;border-radius:12px;}
+  .cap-zone.filled img{display:block;}
+  .cap-zone.filled .cap-ph{display:none;}
+  .cap-ph{text-align:center;pointer-events:none;}
+  .cap-ico{font-size:44px;margin-bottom:10px;}
+  .cap-txt{font-size:15px;font-weight:600;color:var(--navy);}
+  .cap-sub{font-size:12px;color:var(--light);margin-top:4px;}
+  .cap-ok{display:none;margin-top:10px;color:var(--green);font-size:13px;font-weight:600;text-align:center;}
+  .cap-zone.filled ~ .cap-ok{display:block;}
+
+  .retake-btn{display:none;margin-top:8px;width:100%;padding:10px;border-radius:8px;border:1.5px solid var(--border);background:transparent;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;position:relative;overflow:hidden;}
+  .retake-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+
+  .btn{width:100%;padding:15px;border-radius:12px;border:none;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.18s;margin-top:14px;}
+  .btn-primary{background:var(--orange);color:white;}
+  .btn-primary:active{background:#C94A13;transform:scale(0.98);}
+  .btn-primary:disabled{background:#D1D5DB;color:#9CA3AF;cursor:not-allowed;transform:none;}
+  .btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted);font-size:14px;padding:11px;}
+
+  /* SPINNER */
+  .spinner{width:20px;height:20px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* PROCESSING */
+  .processing{display:none;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:40px 24px;text-align:center;margin-top:0;}
+  .processing.show{display:block;}
+  .proc-ico{font-size:52px;margin-bottom:14px;animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .proc-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+  .proc-sub{font-size:13px;color:var(--muted);margin-bottom:22px;}
+  .proc-dots{display:flex;gap:6px;justify-content:center;}
+  .proc-dot{width:8px;height:8px;border-radius:50%;background:var(--border);animation:dot 1.4s ease-in-out infinite;}
+  .proc-dot:nth-child(2){animation-delay:0.2s;}
+  .proc-dot:nth-child(3){animation-delay:0.4s;}
+  @keyframes dot{0%,80%,100%{background:var(--border)}40%{background:var(--orange)}}
+
+  /* RESULTADO */
+  .resultado{display:none;}
+  .resultado.show{display:block;}
+
+  .v-box{border-radius:var(--r);padding:22px 18px;border:2px solid;margin-bottom:14px;}
+  .v-box.ok{background:var(--green-bg);border-color:var(--green-border);}
+  .v-box.no{background:var(--red-bg);border-color:var(--red-border);}
+  .v-box.warn{background:var(--amber-bg);border-color:var(--amber-border);}
+
+  .v-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .v-ico{font-size:40px;flex-shrink:0;}
+  .v-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+  .v-box.ok .v-lbl{color:var(--green);}
+  .v-box.no .v-lbl{color:var(--red);}
+  .v-box.warn .v-lbl{color:var(--amber);}
+  .v-title{font-size:18px;font-weight:700;color:var(--text);}
+
+  .score-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .score-num{font-size:28px;font-weight:700;flex-shrink:0;}
+  .v-box.ok .score-num{color:var(--green);}
+  .v-box.no .score-num{color:var(--red);}
+  .v-box.warn .score-num{color:var(--amber);}
+  .score-track{flex:1;height:8px;background:rgba(0,0,0,0.08);border-radius:4px;overflow:hidden;}
+  .score-fill{height:100%;border-radius:4px;width:0;transition:width 1.2s ease;}
+  .v-box.ok .score-fill{background:var(--green);}
+  .v-box.no .score-fill{background:var(--red);}
+  .v-box.warn .score-fill{background:#D97706;}
+
+  .v-resumen{font-size:13px;color:var(--text);line-height:1.6;background:rgba(255,255,255,0.7);border-radius:8px;padding:12px;}
+
+  .criterios-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:14px 0 8px;}
+  .criterio{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .criterio:last-child{border-bottom:none;}
+  .crit-ico{font-size:18px;flex-shrink:0;margin-top:1px;}
+  .crit-nombre{font-size:13px;font-weight:600;color:var(--text);}
+  .crit-resultado{font-size:12px;color:var(--muted);margin-top:1px;}
+  .crit-detalle{font-size:11px;color:var(--light);margin-top:2px;}
+
+  .difs-box{background:#FFF8E1;border:1px solid #FCD34D;border-radius:var(--r);padding:14px 16px;margin-top:12px;}
+  .difs-title{font-size:12px;font-weight:700;color:var(--amber);margin-bottom:8px;}
+  .dif-item{font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;align-items:flex-start;gap:6px;}
+  .dif-item:last-child{border-bottom:none;}
+
+  /* CLIENTE CHIP */
+  .cliente-chip{background:var(--navy);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+  .chip-ico{font-size:24px;flex-shrink:0;}
+  .chip-grupo{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:2px;}
+  .chip-nombre{font-size:15px;font-weight:700;color:white;}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:white;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+  .toast.err{background:var(--red);}
+
+  .divider{height:1px;background:var(--border);margin:20px 0;}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo">C</div>
+    <div>
+      <div class="hdr-title">App de Campo</div>
+      <div class="hdr-sub">CAFI · Tu Casa Financiera</div>
+    </div>
+  </div>
+  <span class="hdr-pill">📱 CAMPO</span>
+</header>
+
+<div class="content">
+
+  <!-- BANNER SINCRONIZACIÓN -->
+  <div id="banner-import" style="background: var(--green); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px;">
+    <div style="font-size:26px;flex-shrink:0;">🔄</div>
+    <div style="flex:1;">
+      <div id="import-status-txt" style="font-size:13px;font-weight:700;color:white;margin-bottom:2px;">✅ 4 clientes sincronizados</div>
+      <div id="import-status-sub" style="font-size:11px;color:rgba(255,255,255,0.5);">4 con INE · Toca Actualizar para refrescar</div>
+    </div>
+    <button onclick="resetearYSincronizar()" style="background:var(--orange);color:white;border:none;border-radius:8px;padding:9px 14px;font-family:&#39;Inter&#39;,sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;">
+      🔄 Sincronizar
+    </button>
+  </div>
+  <div id="vista-captura">
+    <div class="eyebrow">Validación express de identidad</div>
+    <div class="page-title">Nueva validación</div>
+    <div class="page-desc">Ingresa los datos del grupo y la clienta, luego fotografía su INE. La comparación es automática.</div>
+
+    <!-- BÚSQUEDA DE CLIENTA -->
+    <div class="form-group" style="position:relative;">
+      <label class="form-label">🔍 Buscar clienta — ID o nombre</label>
+      <input class="form-input" id="inp-busqueda" type="text" placeholder="Escribe ID o nombre..." autocomplete="off" oninput="buscarClientaCampo(this.value)">
+      <div id="resultados-busqueda" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:50;
+        background:white;border:1.5px solid var(--border);border-radius:10px;
+        box-shadow:var(--shadow-lg);max-height:220px;overflow-y:auto;margin-top:4px;">
+      </div>
+    </div>
+
+    <!-- CHIP CLIENTA SELECCIONADA -->
+    <div id="chip-seleccion" style="display:none;background:var(--navy);border-radius:10px;
+      padding:12px 16px;margin-bottom:4px;display:none;align-items:center;gap:12px;">
+      <div style="font-size:22px;">👤</div>
+      <div style="flex:1;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;
+          color:rgba(255,255,255,0.4);margin-bottom:2px;" id="chip-grupo-txt">—</div>
+        <div style="font-size:15px;font-weight:700;color:white;" id="chip-nombre-txt">—</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:1px;" id="chip-id-txt">—</div>
+      </div>
+      <button onclick="limpiarSeleccionCliente()" style="background:rgba(255,255,255,0.15);
+        border:none;color:white;border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer;">
+        ✕ Cambiar
+      </button>
+    </div>
+
+    <!-- INPUTS OCULTOS con los datos de la clienta seleccionada -->
+    <input type="hidden" id="inp-grupo" value="">
+    <input type="hidden" id="inp-clienta" value="">
+    <input type="hidden" id="inp-id-cliente" value="">
+
+    <div class="divider"></div>
+
+    <!-- FOTO INE -->
+    <div class="eyebrow">Credencial de identidad</div>
+    <div style="font-size:13px;color:var(--muted);margin:4px 0 12px;line-height:1.5;">Fotografía el frente de la INE. Asegúrate de que nombre, foto y CURP sean legibles.</div>
+
+    <div class="cap-zone" id="cap-zone">
+      <input type="file" accept="image/*" capture="environment" id="inp-foto" onchange="onFoto(this)">
+      <img id="preview">
+      <div class="cap-ph">
+        <div class="cap-ico">📸</div>
+        <div class="cap-txt">Fotografiar INE</div>
+        <div class="cap-sub">Toca para abrir la cámara</div>
+      </div>
+    </div>
+    <div class="cap-ok" id="cap-ok">✅ Foto capturada</div>
+
+    <label class="retake-btn" id="retake-btn">
+      🔄 Retomar foto
+      <input type="file" accept="image/*" capture="environment" onchange="onFoto(this)">
+    </label>
+
+    <button class="btn btn-primary" id="btn-enviar" onclick="enviarYValidar()" disabled="">
+      🤖 Validar automáticamente
+    </button>
+  </div>
+
+  <!-- ══ PROCESANDO ══ -->
+  <div class="processing" id="vista-proc">
+    <div class="proc-ico">🤖</div>
+    <div class="proc-title">Validando identidad...</div>
+    <div class="proc-sub">Claude está comparando la INE del expediente<br>con la foto capturada en campo</div>
+    <div class="proc-dots">
+      <div class="proc-dot"></div>
+      <div class="proc-dot"></div>
+      <div class="proc-dot"></div>
+    </div>
+  </div>
+
+  <!-- ══ RESULTADO ══ -->
+  <div class="resultado" id="vista-resultado">
+
+    <!-- CHIP CLIENTE -->
+    <div class="cliente-chip" id="chip">
+      <div class="chip-ico">👤</div>
+      <div>
+        <div class="chip-grupo" id="chip-grupo">—</div>
+        <div class="chip-nombre" id="chip-nombre">—</div>
+      </div>
+    </div>
+
+    <div class="v-box" id="v-box">
+      <div class="v-top">
+        <div class="v-ico" id="v-ico">—</div>
+        <div>
+          <div class="v-lbl" id="v-lbl">—</div>
+          <div class="v-title" id="v-title">—</div>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-num" id="score-num">—</div>
+        <div class="score-track"><div class="score-fill" id="score-fill"></div></div>
+      </div>
+      <div class="v-resumen" id="v-resumen">—</div>
+    </div>
+
+    <div class="criterios-title">Análisis por criterio</div>
+    <div id="criterios-list"></div>
+
+    <div class="difs-box" id="difs-box" style="display:none;">
+      <div class="difs-title">⚠️ Diferencias detectadas</div>
+      <div id="difs-list"></div>
+    </div>
+
+    <button class="btn btn-ghost" style="margin-top:16px;" onclick="nueva()">📸 Nueva validación</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let b64 = null;
+
+// ── CONFIGURACIÓN SHEETS ──────────────────────────────
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbw8TSX5r9tNKILU7RvfBQgt3fpymBXBDsxFQAbfYjgYANkughOQdw9yZ3lts07YyN0/exec';
+
+async function sheetsGet(accion) {
+  const res = await fetch(`${SHEETS_URL}?accion=${accion}`, {
+    redirect: 'follow',
+    mode: 'cors'
+  });
+  return res.json();
+}
+async function sheetsPost(accion, body) {
+  const params = encodeURIComponent(JSON.stringify(body));
+  const res = await fetch(`${SHEETS_URL}?accion=${accion}&data=${params}`, {
+    redirect: 'follow',
+    mode: 'cors'
+  });
+  return res.json();
+}
+
+// ── SINCRONIZAR AL ABRIR Y AL TOCAR "ACTUALIZAR" ─────
+async function sincronizarDesdeSheets(manual = false) {
+  const banner = document.getElementById('banner-import');
+  const txt    = document.getElementById('import-status-txt');
+  const sub    = document.getElementById('import-status-sub');
+
+  txt.textContent = '⏳ Sincronizando con Mesa de Control...';
+  banner.style.background = 'var(--navy)';
+
+  try {
+    const data = await sheetsGet('getExpedientes');
+
+    if (data.apiKey && data.apiKey.startsWith('sk-ant')) {
+      localStorage.setItem('cafi_apikey', data.apiKey);
+    }
+
+    const lista = data.expedientes || [];
+    if (lista.length) {
+      // Conservar INEs locales que Sheets no guarda (base64 grande)
+      const locales = JSON.parse(localStorage.getItem('cafi_expedientes') || '[]');
+      const localesMap = {};
+      locales.forEach(e => localesMap[e.expediente] = e);
+      lista.forEach(e => {
+        if (localesMap[e.expediente]) {
+          // mantener ine local si el de Sheets viene vacío
+          e.ine = e.ine || localesMap[e.expediente].ine || null;
+        }
+        localesMap[e.expediente] = e;
+      });
+      const merged = Object.values(localesMap);
+      localStorage.setItem('cafi_expedientes', JSON.stringify(merged));
+    }
+
+    actualizarBannerImport();
+    if (manual) toast(`✅ Sincronizado: ${lista.length} clientes`);
+  } catch(e) {
+    txt.textContent = '⚠️ Sin conexión — usando datos locales';
+    sub.textContent = 'Conéctate a internet y toca Actualizar';
+    banner.style.background = '#92500A';
+    if (manual) toast('Sin conexión a internet', 'err');
+  }
+}
+
+function actualizarBannerImport() {
+  const exps = JSON.parse(localStorage.getItem('cafi_expedientes') || '[]');
+  const conIne = exps.filter(e => e.ine).length;
+  const txt = document.getElementById('import-status-txt');
+  const sub = document.getElementById('import-status-sub');
+  const banner = document.getElementById('banner-import');
+  if (exps.length > 0) {
+    txt.textContent = `✅ ${exps.length} clientes sincronizados`;
+    sub.textContent = `${conIne} con INE · Toca Actualizar para refrescar`;
+    banner.style.background = 'var(--green)';
+  } else {
+    txt.textContent = 'Sin datos — conecta a internet';
+    sub.textContent = 'Toca Actualizar para sincronizar con Mesa de Control';
+    banner.style.background = 'var(--navy)';
+  }
+}
+
+// Sincronizar al abrir
+sincronizarDesdeSheets();
+
+function resetearYSincronizar() {
+  if (!confirm('¿Limpiar todos los datos locales y volver a sincronizar desde Mesa de Control?')) return;
+  localStorage.removeItem('cafi_expedientes');
+  localStorage.removeItem('cafi_borrados');
+  toast('🗑 Datos locales eliminados. Sincronizando...');
+  sincronizarDesdeSheets(true);
+}
+
+function onFoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    b64 = e.target.result;
+    document.getElementById('preview').src = b64;
+    document.getElementById('cap-zone').classList.add('filled');
+    document.getElementById('cap-ok').style.display = 'block';
+    document.getElementById('retake-btn').style.display = 'block';
+    verificarListo();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── BÚSQUEDA DE CLIENTA EN CARTERA ───────────────────
+function buscarClientaCampo(q) {
+  const box = document.getElementById('resultados-busqueda');
+  if (q.length < 1) { box.style.display='none'; return; }
+
+  const expedientes = JSON.parse(localStorage.getItem('cafi_expedientes') || '[]');
+  const filtrados = expedientes.filter(e => {
+    const txt = [e.expediente, e.nombre, e.idGrupo, e.grupo].join(' ').toLowerCase();
+    return txt.includes(q.toLowerCase());
+  }).slice(0, 8);
+
+  if (!filtrados.length) {
+    box.innerHTML = '<div style="padding:14px;font-size:13px;color:var(--muted);text-align:center;">Sin resultados — verifica el ID o nombre</div>';
+    box.style.display='block'; return;
+  }
+
+  box.innerHTML = filtrados.map(e => `
+    <div onclick="seleccionarClienteCampo('${e.id}')"
+      style="padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;"
+      onmouseover="this.style.background='#F7F8FC'" onmouseout="this.style.background='white'">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;background:${e.ine?'#E6F4EC':'#F0F2F8'};border-radius:6px;
+          display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">
+          ${e.ine?'🪪':'👤'}
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#1A1F3A;">${e.nombre}</div>
+          <div style="font-size:11px;color:#6B7280;">
+            ID: ${e.expediente}
+            ${e.grupo ? '· ' + e.grupo : ''}
+            ${e.ine ? '<span style="color:#1B6E34;font-weight:600;"> · INE ✓</span>' : '<span style="color:#B45309;"> · Sin INE</span>'}
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+  box.style.display='block';
+}
+
+function seleccionarClienteCampo(idStr) {
+  const expedientes = JSON.parse(localStorage.getItem('cafi_expedientes') || '[]');
+  const e = expedientes.find(x => String(x.id) === idStr);
+  if (!e) return;
+
+  document.getElementById('inp-grupo').value    = e.grupo || '';
+  document.getElementById('inp-clienta').value  = e.nombre || '';
+  document.getElementById('inp-id-cliente').value = e.expediente || '';
+
+  document.getElementById('chip-grupo-txt').textContent = e.grupo ? '👥 ' + e.grupo : 'Sin grupo asignado';
+  document.getElementById('chip-nombre-txt').textContent = e.nombre;
+  document.getElementById('chip-id-txt').textContent = 'ID: ' + e.expediente + (e.domicilio ? '  ·  ' + e.domicilio : '');
+
+  const chip = document.getElementById('chip-seleccion');
+  chip.style.display = 'flex';
+
+  document.getElementById('inp-busqueda').value = '';
+  document.getElementById('resultados-busqueda').style.display = 'none';
+
+  verificarListo();
+}
+
+function limpiarSeleccionCliente() {
+  ['inp-grupo','inp-clienta','inp-id-cliente'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('chip-seleccion').style.display = 'none';
+  document.getElementById('inp-busqueda').value = '';
+  verificarListo();
+}
+
+function verificarListo() {
+  const clienta = document.getElementById('inp-clienta').value.trim();
+  document.getElementById('btn-enviar').disabled = !(clienta && b64);
+}
+
+async function enviarYValidar() {
+  const grupo   = document.getElementById('inp-grupo').value.trim();
+  const clienta = document.getElementById('inp-clienta').value.trim();
+  if (!clienta || !b64) return;
+
+  // Guardar en localStorage para que Mesa también lo registre
+  localStorage.setItem('cafi_foto_campo', JSON.stringify({
+    foto: b64, grupo, clienta, timestamp: Date.now(), estado: 'procesando'
+  }));
+
+  // Buscar el expediente en Mesa
+  const expedientes = JSON.parse(localStorage.getItem('cafi_expedientes') || '[]');
+  const match = expedientes.find(e =>
+    e.nombre.toLowerCase().includes(clienta.toLowerCase()) ||
+    clienta.toLowerCase().includes(e.nombre.toLowerCase().split(' ')[0])
+  );
+
+  // Mostrar procesando
+  document.getElementById('vista-captura').style.display = 'none';
+  document.getElementById('vista-proc').classList.add('show');
+
+  // Obtener API key de Mesa
+  const apiKey = localStorage.getItem('cafi_apikey') || '';
+  if (!apiKey) {
+    setTimeout(() => {
+      document.getElementById('vista-proc').classList.remove('show');
+      document.getElementById('vista-captura').style.display = 'block';
+      toast('La Mesa de Control no tiene API key configurada.', 'err');
+    }, 800);
+    return;
+  }
+
+  let fotoExpB64 = match?.ine || null;
+
+  // Si la foto INE es una URL de Drive, descargarla como base64
+  if (fotoExpB64 && fotoExpB64.startsWith('http')) {
+    try {
+      const resp = await fetch(fotoExpB64);
+      const blob = await resp.blob();
+      fotoExpB64 = await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(blob);
+      });
+    } catch(e) {
+      fotoExpB64 = null;
+    }
+  }
+
+  // Construir prompt — strings simples sin caracteres especiales
+  let prompt;
+  if (fotoExpB64) {
+    prompt = 'Analiza estas dos INE mexicanas para la microfinanciera CAFI. '
+           + 'Imagen 1: INE del expediente registrado. Imagen 2: INE presentada hoy en campo. '
+           + 'Clienta: ' + clienta.replace(/'/g,'') + '. Grupo: ' + grupo.replace(/'/g,'') + '. '
+           + 'REGLA PRINCIPAL: Si la vigencia de los documentos es diferente, el veredicto es DOCUMENTOS DIFERENTES sin excepcion. '
+           + 'Compara si es el mismo documento fisico (misma vigencia, mismo domicilio, mismo folio). '
+           + 'Responde solo con JSON valido usando comillas dobles, sin texto antes ni despues, sin acentos en los valores, sin caracteres especiales en los strings. '
+           + 'Formato exacto: '
+           + '{"veredicto":"MISMO DOCUMENTO","similitud":90,"titulo":"titulo corto","resumen":"resumen sin acentos ni comillas internas","criterios":[{"nombre":"Vigencia","icono":"📅","resultado":"Igual o Diferente","detalle":"anios visibles"},{"nombre":"Domicilio","icono":"🏠","resultado":"Coincide o No coincide o No legible","detalle":"direccion visible"},{"nombre":"Documento fisico","icono":"🪪","resultado":"Es el mismo o Es diferente","detalle":"observacion"},{"nombre":"Rostro","icono":"👤","resultado":"Coincide o No coincide","detalle":"observacion"},{"nombre":"Nombre","icono":"📝","resultado":"Coincide o No coincide","detalle":"nombre visible"},{"nombre":"CURP","icono":"🔢","resultado":"Coincide o No coincide o No legible","detalle":"curp visible"},{"nombre":"Clave elector","icono":"🗳","resultado":"Coincide o No coincide o No legible","detalle":"clave visible"},{"nombre":"Calidad","icono":"📷","resultado":"Buena o Regular o Mala","detalle":"observacion"}],"diferencias":["diferencia 1","diferencia 2"],"recomendacion":"accion para el asesor"} '
+           + 'Veredicto MISMO DOCUMENTO solo si vigencia identica Y domicilio identico Y similitud mayor a 85. '
+           + 'Veredicto DOCUMENTOS DIFERENTES si vigencia difiere O domicilio difiere. '
+           + 'Veredicto REVISAR MANUALMENTE si no se puede leer la vigencia por calidad de imagen. '
+           + 'Si son el mismo documento el array diferencias debe ser vacio: []. '
+           + 'IMPORTANTE: No uses acentos, apostrofes ni comillas simples dentro de los valores del JSON.';
+  } else {
+    prompt = 'No se encontro expediente para esta clienta. Responde solo con este JSON exacto sin modificar: '
+           + '{"veredicto":"REVISAR MANUALMENTE","similitud":0,"titulo":"Sin expediente en sistema","resumen":"No se encontro expediente con INE registrada. Registrar primero en Mesa de Control.","criterios":[{"nombre":"Expediente","icono":"📋","resultado":"No encontrado","detalle":"Registrar a la clienta primero"},{"nombre":"Foto de campo","icono":"📷","resultado":"Recibida","detalle":"Sin referencia para comparar"}],"diferencias":["No existe INE de referencia en expediente"],"recomendacion":"Registrar a la clienta en Mesa de Control antes de continuar."}';
+  }
+
+  try {
+    const content = fotoExpB64
+      ? [
+          { type:'image', source:{ type:'base64', media_type: mimeOf(fotoExpB64), data: stripB64(fotoExpB64) } },
+          { type:'image', source:{ type:'base64', media_type: mimeOf(b64), data: stripB64(b64) } },
+          { type:'text', text: prompt }
+        ]
+      : [
+          { type:'image', source:{ type:'base64', media_type: mimeOf(b64), data: stripB64(b64) } },
+          { type:'text', text: prompt }
+        ];
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000, messages:[{ role:'user', content }] })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    let raw = data.content[0].text;
+    // Extraer solo el bloque JSON
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('No se encontro JSON en la respuesta');
+    raw = jsonMatch[0];
+    
+    let r;
+    try {
+      r = JSON.parse(raw);
+    } catch(parseErr) {
+      // Si falla, usar respuesta de emergencia con el texto crudo
+      r = {
+        veredicto: 'REVISAR MANUALMENTE',
+        similitud: 0,
+        titulo: 'Error al procesar respuesta',
+        resumen: 'La IA respondio pero hubo un error al interpretar el resultado. Revisa manualmente las credenciales.',
+        criterios: [
+          {nombre:'Resultado de IA', icono:'🤖', resultado:'Error de formato', detalle: raw.substring(0,200)}
+        ],
+        diferencias: ['No se pudo procesar la respuesta automatica. Revision manual requerida.'],
+        recomendacion: 'Solicita a Mesa de Control revision manual de las credenciales.'
+      };
+    }
+
+    // Guardar resultado localmente
+    const resultadoLocal = {
+      foto: b64, grupo, clienta,
+      expediente: document.getElementById('inp-id-cliente').value.trim(),
+      timestamp: Date.now(), estado: 'completado',
+      resultado: r, expedienteEncontrado: !!fotoExpB64
+    };
+    localStorage.setItem('cafi_foto_campo', JSON.stringify(resultadoLocal));
+
+    // Comprimir foto y subir a Sheets en segundo plano
+    async function comprimirFoto(b64original, maxKB = 300) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          const maxDim = 1200;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else       { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          let quality = 0.7;
+          let result  = canvas.toDataURL('image/jpeg', quality);
+          while (result.length > maxKB * 1024 * 1.37 && quality > 0.2) {
+            quality -= 0.1;
+            result = canvas.toDataURL('image/jpeg', quality);
+          }
+          resolve(result);
+        };
+        img.src = b64original;
+      });
+    }
+
+    // Enviar resultado a Mesa via GET con campos esenciales
+    const resultadoResumen = {
+      grupo:      resultadoLocal.grupo,
+      clienta:    resultadoLocal.clienta,
+      expediente: resultadoLocal.expediente,
+      timestamp:  resultadoLocal.timestamp,
+      resultado: {
+        veredicto:   r.veredicto   || '',
+        similitud:   r.similitud   || 0,
+        resumen:     (r.resumen    || '').substring(0, 300),
+        diferencias: (r.diferencias || []).slice(0, 5)
+      }
+    };
+
+    // Subir foto en chunks por GET y luego ensamblar
+    comprimirFoto(b64).then(async fotoComprimida => {
+      try {
+        const CHUNK_SIZE = 1400;
+        const sessionId  = Date.now().toString();
+        const totalChunks = Math.ceil(fotoComprimida.length / CHUNK_SIZE);
+
+        // Subir cada chunk
+        for (let i = 0; i < totalChunks; i++) {
+          const chunk = fotoComprimida.substring(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+          const params = encodeURIComponent(JSON.stringify({ sessionId, chunk: i, data: chunk }));
+          await fetch(`${SHEETS_URL}?accion=uploadChunk&data=${params}`);
+          await new Promise(r => setTimeout(r, 100));
+        }
+
+        // Ensamblar y guardar resultado con foto
+        const assembleParams = encodeURIComponent(JSON.stringify({
+          ...resultadoResumen,
+          sessionId,
+          totalChunks
+        }));
+        await fetch(`${SHEETS_URL}?accion=assembleResultado&data=${assembleParams}`);
+      } catch(e) {
+        // Si falla el chunking, mandar solo el resultado sin foto
+        sheetsPost('setResultado', resultadoResumen).catch(() => {});
+      }
+    });
+
+    mostrarResultado(r, grupo, clienta);
+
+  } catch(err) {
+    document.getElementById('vista-proc').classList.remove('show');
+    document.getElementById('vista-captura').style.display = 'block';
+    toast('Error: ' + err.message, 'err');
+  }
+}
+
+function mostrarResultado(r, grupo, clienta) {
+  document.getElementById('vista-proc').classList.remove('show');
+
+  // Chip
+  document.getElementById('chip-grupo').textContent = '👥 ' + grupo;
+  document.getElementById('chip-nombre').textContent = clienta;
+
+  // Veredicto
+  const cls  = { 'MISMO DOCUMENTO':'ok','DOCUMENTOS DIFERENTES':'no','NO COINCIDEN':'no','REVISAR MANUALMENTE':'warn','COINCIDEN':'ok' };
+  const icos = { 'MISMO DOCUMENTO':'✅','DOCUMENTOS DIFERENTES':'❌','NO COINCIDEN':'❌','REVISAR MANUALMENTE':'⚠️','COINCIDEN':'✅' };
+  const lbls = { 'MISMO DOCUMENTO':'MISMO DOCUMENTO CONFIRMADO','DOCUMENTOS DIFERENTES':'CREDENCIAL DIFERENTE A EXPEDIENTE','NO COINCIDEN':'IDENTIDAD NO COINCIDE','REVISAR MANUALMENTE':'REVISIÓN MANUAL REQUERIDA','COINCIDEN':'IDENTIDAD CONFIRMADA' };
+
+  document.getElementById('v-box').className = 'v-box ' + (cls[r.veredicto]||'warn');
+  document.getElementById('v-ico').textContent   = icos[r.veredicto]||'⚠️';
+  document.getElementById('v-lbl').textContent   = lbls[r.veredicto]||r.veredicto;
+  document.getElementById('v-title').textContent = r.titulo;
+  document.getElementById('v-resumen').innerHTML = `${r.resumen}<br/><br/><em style="color:var(--muted)">💡 ${r.recomendacion}</em>`;
+
+  const pct = Math.max(0,Math.min(100,r.similitud));
+  document.getElementById('score-num').textContent = pct+'%';
+  setTimeout(()=>{ document.getElementById('score-fill').style.width = pct+'%'; },80);
+
+  document.getElementById('criterios-list').innerHTML = (r.criterios||[]).map(c=>`
+    <div class="criterio">
+      <div class="crit-ico">${c.icono}</div>
+      <div>
+        <div class="crit-nombre">${c.nombre}</div>
+        <div class="crit-resultado">${c.resultado}</div>
+        ${c.detalle?`<div class="crit-detalle">${c.detalle}</div>`:''}
+      </div>
+    </div>`).join('');
+
+  const difsBox = document.getElementById('difs-box');
+  if (r.diferencias && r.diferencias.length>0) {
+    document.getElementById('difs-list').innerHTML = r.diferencias.map(d=>`
+      <div class="dif-item"><span>⚠️</span><span>${d}</span></div>`).join('');
+    difsBox.style.display = 'block';
+  } else {
+    difsBox.style.display = 'none';
+  }
+
+  document.getElementById('vista-resultado').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nueva() {
+  b64 = null;
+  document.getElementById('inp-grupo').value = '';
+  document.getElementById('inp-clienta').value = '';
+  document.getElementById('inp-id-cliente').value = '';
+  document.getElementById('inp-busqueda').value = '';
+  document.getElementById('chip-seleccion').style.display = 'none';
+  document.getElementById('resultados-busqueda').style.display = 'none';
+  document.getElementById('cap-zone').classList.remove('filled');
+  document.getElementById('preview').src = '';
+  document.getElementById('inp-foto').value = '';
+  document.getElementById('cap-ok').style.display = 'none';
+  document.getElementById('retake-btn').style.display = 'none';
+  document.getElementById('btn-enviar').disabled = true;
+  document.getElementById('vista-resultado').classList.remove('show');
+  document.getElementById('score-fill').style.width = '0';
+  document.getElementById('vista-captura').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function mimeOf(b64){ return b64.startsWith('data:image/png')?'image/png':b64.startsWith('data:image/webp')?'image/webp':'image/jpeg'; }
+function stripB64(b64){ return b64.split(',')[1]||b64; }
+function toast(msg,type=''){ const t=document.getElementById('toast'); t.textContent=msg; t.className='toast '+(type==='err'?'err':''); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3500); }
+</script>
+
+
+</body></html>
